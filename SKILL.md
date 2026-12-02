@@ -1,6 +1,6 @@
 ---
 name: website-redesign-agent
-description: Audits an existing business website and builds a separate, premium, mobile-first redesign with liquid-glass and Apple-style UI, a hero video, free-licensed media, rotating design directions, built-in SEO and QA. Use when the user says "Run New Website Pitch: [URL]" or asks to redesign, pitch or rebuild a business website without touching the original.
+description: Audits an existing business website and builds a separate, premium, mobile-first redesign with liquid-glass and Apple-style UI, a scroll-controlled hero video, photo-rich layouts using free-licensed images, rotating design directions, built-in SEO and QA. Use when the user says "Run New Website Pitch: [URL]" or asks to redesign, pitch or rebuild a business website without touching the original.
 ---
 
 # Website Redesign Agent
@@ -48,10 +48,51 @@ Never invent prices, testimonials, statistics, awards, certifications, project n
 - Re-crop, re-order, re-pace and re-frame them for the new design. Do not drop them into the same slots as the original.
 - Check dimensions, compression and loading. Convert to modern formats (WebP/AVIF for images, MP4/WebM for video) where it helps.
 - Do not remove watermarks or bypass access restrictions.
-- **Every site must include a hero video.** If the original has no usable video, source a free, properly licensed clip from a reputable free library (Pexels, Pixabay, Coverr, Mixkit) that suits the business. Record the licence and source URL.
-- Where the original lacks usable photos, use free-licence images (Unsplash, Pexels) that fit the brand.
 - Never use AI-generated or "meshy" imagery. Never present unrelated stock as real business work; label it as illustrative.
 - Use elegant neutral fallbacks for any missing media.
+- The hero rules are in 4A, the photo rules in 4B, how to fetch free media in 4C, and where previews live in 4D.
+
+## 4A. Hero: always a scroll-controlled video
+
+Every site opens with a full-viewport hero video that the visitor controls by scrolling. Scrolling forward plays it, scrolling back rewinds it, and stopping holds the frame. Never ship a plain autoplay loop or a static hero image.
+
+- Footage: one continuous move with no cuts, slow steady motion, the subject near the centre, and quiet space for text. Use a landscape clip for desktop and a separate vertical clip for phones.
+- If the original site has no usable video, source free footage (Pexels videos first) that suits the business and record the licence and source URL. Do not generate footage with paid credits.
+- Split the film into 3 to 5 consecutive segments. Each segment is a chapter with one headline, one sentence, up to three proof tags and a working button.
+- Encode for scrubbing: H.264, yuv420p, no audio, faststart, `-g 8 -keyint_min 8 -sc_threshold 0` (GOP 4 on mobile), CRF 20 at 1080p for desktop, CRF 23 and at most 960px tall for mobile. Keep all desktop clips under 32 MB and all mobile clips under 16 MB in total.
+- Make each poster the first frame of its encoded clip and show it until the video paints.
+- Reduced motion: fetch no video, show the poster and keep all text readable.
+- Phones: muted, `playsinline`, and prime playback on the first touch.
+- If the host provides a scroll-scrub engine (for example the Higgsfield `scroll-scrub` template), use it with downloaded stock footage and do not generate film. Otherwise build a sticky stage and drive `video.currentTime` from scroll progress inside `requestAnimationFrame`, never through per-frame React state.
+
+## 4B. Photo-rich by default
+
+A page made of words is a failed build.
+
+- Use at least 12 distinct photographs on a full homepage. Every section carries imagery: the hero, each route or service card, a gallery with a lightbox, a full-bleed band, a mosaic and step photos. Never place two text-only sections next to each other.
+- Vary the treatment per site (rail gallery, mosaic, split layout, full-bleed band, tilt cards). Do not reuse the same arrangement twice.
+- Use the business's own photos first. Fill gaps with free-licence photography and label it illustrative.
+- View every candidate on a contact sheet before using it. Check the subject, the location, and that there are no logos, watermarks or recognisable people tied to a claim.
+- Never imply a photo shows the real business, a place it serves, or a real customer.
+- Keep a provenance ledger: source, photo ID, licence and where it is used.
+
+## 4C. Fetching free media when the shell is restricted
+
+Shells often cannot reach photo sites. Test the hosts first. If they are blocked, use another environment that has internet access, such as the host's build sandbox, and build and host the site there so files never need to move.
+
+- Pexels search pages return 403 to scripts. Find photo IDs from web-search results restricted to pexels.com, because their URLs end in the ID.
+- Pexels photo: `https://images.pexels.com/photos/<ID>/pexels-photo-<ID>.jpeg?auto=compress&cs=tinysrgb&w=1600`
+- Pexels video: `https://videos.pexels.com/video-files/<ID>/<ID>-hd_1920_1080_30fps.mp4`. Portrait clips use `hd_1080_1920_30fps`. The frame rate varies, so probe 24, 25, 30 and 50 fps and the `uhd_2560_1440` variants with a HEAD request.
+- Unsplash returns 401 to automated downloads. Use it only when the user supplies the files.
+- Pixabay, Mixkit and Coverr: check each licence and probe the same way.
+- Resize photos to at most 1600px on the long edge, JPEG quality about 78, metadata stripped.
+
+## 4D. Where previews live
+
+- The Claude artifact viewer blocks images and video hosted elsewhere, so a preview with real photos needs a real host (Higgsfield website builder, Vercel, Netlify, Cloudflare Pages or GitHub Pages).
+- Check the free-plan credit balance before using any host's paid tools. Never spend credits without the user's consent.
+- Preview hygiene: `noindex`, a `Disallow: /` robots.txt and a visible "Redesign preview. Not the live site." note. Reverse these only at go-live.
+- Some hosts lint route files and ban raw colour values. Keep colours in a stylesheet.
 
 ## 5. Design engine: shuffle, never repeat
 
